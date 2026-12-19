@@ -1,0 +1,37 @@
+{
+  "name": "deadair-fm",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "generate": "openui generate src/lib/radio-library.tsx --spec --out src/generated/spec.json",
+    "predev": "npm run generate",
+    "dev": "next dev",
+    "prebuild": "npm run generate",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openuidev/lang-core": "^1.3.1",
+    "@openuidev/react-lang": "^1.3.1",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
+    "openai": "^7.77.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@next/swc-wasm-nodejs": "^16.5.3",
+    "@openuidev/cli": "^0.6.6",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

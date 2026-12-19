@@ -1,0 +1,725 @@
+{
+  "root": "BroadcastDeck",
+  "components": {
+    "BroadcastDeck": {
+      "signature": "BroadcastDeck(callSign: string, frequency: string, showTitle: string, djTagline: string, signalQuality: number, moodLabel: string, children: (StationAudioCue | OnAirBulletin | CallerLine | TickerTape | SignalAnalyzer | CallInPoll | PirateDispatch | DialJumpStrip)[])",
+      "description": "Root container for every DeadAir FM headunit screen. Holds the RDS station banner and the broadcast modules below it."
+    },
+    "StationAudioCue": {
+      "signature": "StationAudioCue(vibe: \"wire-teletype\" | \"midnight-synth\" | \"ticker-pulse\" | \"rain-highway\" | \"numbers-chime\", bpm: number, rootNote: string, morseCallSign: string, cueLabel: string)",
+      "description": "Programs the car stereo's live Web Audio soundtrack synthesizer and CW Morse code beacon directly from OpenUI Lang. Always emit one StationAudioCue as the first child of BroadcastDeck."
+    },
+    "OnAirBulletin": {
+      "signature": "OnAirBulletin(kicker: string, headline: string, body: string, sourceName: string, urgency: \"calm\" | \"breaking\" | \"alert\" | \"cryptic\", speakScript: string, sourceUrl?: string)",
+      "description": "Primary on-air radio dispatch or headline story rendered on the VFD dash display. Includes free voice, Monid Studio DJ voice, and source wire link."
+    },
+    "CallerLine": {
+      "signature": "CallerLine(lineId: string, callerHandle: string, meta: string, quote: string, metricLabel: string, heat: \"low\" | \"warm\" | \"hot\", speakScript: string, followupTopic?: string, sourceUrl?: string)",
+      "description": "A live 2:00 AM caller / social intercept line from Reddit, X, or TikTok with ON AIR voice playback and follow-up carrier trace."
+    },
+    "TickerTape": {
+      "signature": "TickerTape(title: string, readings: TickerReading[])",
+      "description": "Phosphor multi-asset live market tape grid holding 3-6 TickerReading items."
+    },
+    "TickerReading": {
+      "signature": "TickerReading(symbol: string, price: string, changeLabel: string, direction: \"up\" | \"down\" | \"flat\", sparkPoints: number[])",
+      "description": "Single live asset/signal reading with price, 48h change, and glowing oscilloscope sparkline."
+    },
+    "SignalAnalyzer": {
+      "signature": "SignalAnalyzer(title: string, bars: SignalBar[])",
+      "description": "1990s Pioneer-style segmented VFD bar-graph meter bay comparing 2-5 live signal intensities."
+    },
+    "SignalBar": {
+      "signature": "SignalBar(label: string, value: number, readout: string, level: \"nominal\" | \"hot\" | \"peak\")",
+      "description": "One segmented VFD LED meter row inside a SignalAnalyzer."
+    },
+    "CallInPoll": {
+      "signature": "CallInPoll(question: string, optionA: string, optionB: string, seedA: number, seedB: number, optionC?: string, seedC?: number)",
+      "description": "Interactive listener call-in poll right inside the car stereo display."
+    },
+    "PirateDispatch": {
+      "signature": "PirateDispatch(codeGroup: string, headline: string, intel: string, retuneLabel: string, retuneTopic: string, sourceUrl?: string)",
+      "description": "Deep-dive or shortwave numbers-station intercept card that retunes the dial onto a deeper investigation."
+    },
+    "DialJumpStrip": {
+      "signature": "DialJumpStrip(title: string, jumps: DialJump[])",
+      "description": "Bottom row of 3-4 one-tap FM frequency hops related to the current broadcast."
+    },
+    "DialJump": {
+      "signature": "DialJump(frequency: number, label: string, topic?: string)",
+      "description": "Clickable frequency-hop chip inside DialJumpStrip."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Root Frame",
+      "components": [
+        "BroadcastDeck"
+      ],
+      "notes": [
+        "Always start with root = BroadcastDeck(...) as the first statement."
+      ]
+    },
+    {
+      "name": "Hardware Audio Controller",
+      "components": [
+        "StationAudioCue"
+      ],
+      "notes": [
+        "Always place one StationAudioCue first in children so OpenUI Lang drives the live Web Audio synth and CW Morse beacon."
+      ]
+    },
+    {
+      "name": "Broadcast Modules",
+      "components": [
+        "OnAirBulletin",
+        "CallerLine",
+        "TickerTape",
+        "SignalAnalyzer",
+        "CallInPoll",
+        "PirateDispatch",
+        "DialJumpStrip"
+      ]
+    },
+    {
+      "name": "Child Items",
+      "components": [
+        "TickerReading",
+        "SignalBar",
+        "DialJump"
+      ]
+    }
+  ],
+  "actions": {
+    "SpeakSegment": {
+      "signature": "SpeakSegment(text: string, style?: \"dj\" | \"caller\" | \"wire\" | \"numbers\")",
+      "description": "Read a radio bulletin or caller quote aloud using free browser Web Speech."
+    },
+    "SpeakStudioVoice": {
+      "signature": "SpeakStudioVoice(text: string)",
+      "description": "Generate and broadcast a lifelike studio DJ voice clip via Monid Fish Audio s3-pro routed through the car stereo FM filter."
+    },
+    "ApplyAudioCue": {
+      "signature": "ApplyAudioCue(vibe: \"wire-teletype\" | \"midnight-synth\" | \"ticker-pulse\" | \"rain-highway\" | \"numbers-chime\", bpm: number, rootNote: string, morseCallSign?: string)",
+      "description": "Program the car stereo Web Audio synthesizer bed directly from OpenUI Lang."
+    },
+    "PlayMorse": {
+      "signature": "PlayMorse(message: string)",
+      "description": "Transmit the station callsign in real 740Hz CW International Morse code."
+    },
+    "TuneTopic": {
+      "signature": "TuneTopic(topic: string)",
+      "description": "Spin the FM dial through static onto a live Pirate Frequency investigating a topic via Monid."
+    },
+    "HopFrequency": {
+      "signature": "HopFrequency(frequency: number, topic?: string)",
+      "description": "Sweep the physical FM tuning needle to another preset frequency."
+    },
+    "OpenDispatch": {
+      "signature": "OpenDispatch(url: string)",
+      "description": "Open the verified live source URL in a new browser tab."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "BroadcastDeck": {
+        "$ref": "#/$defs/BroadcastDeck"
+      },
+      "StationAudioCue": {
+        "$ref": "#/$defs/StationAudioCue"
+      },
+      "OnAirBulletin": {
+        "$ref": "#/$defs/OnAirBulletin"
+      },
+      "CallerLine": {
+        "$ref": "#/$defs/CallerLine"
+      },
+      "TickerTape": {
+        "$ref": "#/$defs/TickerTape"
+      },
+      "TickerReading": {
+        "$ref": "#/$defs/TickerReading"
+      },
+      "SignalAnalyzer": {
+        "$ref": "#/$defs/SignalAnalyzer"
+      },
+      "SignalBar": {
+        "$ref": "#/$defs/SignalBar"
+      },
+      "CallInPoll": {
+        "$ref": "#/$defs/CallInPoll"
+      },
+      "PirateDispatch": {
+        "$ref": "#/$defs/PirateDispatch"
+      },
+      "DialJumpStrip": {
+        "$ref": "#/$defs/DialJumpStrip"
+      },
+      "DialJump": {
+        "$ref": "#/$defs/DialJump"
+      }
+    },
+    "required": [
+      "BroadcastDeck",
+      "StationAudioCue",
+      "OnAirBulletin",
+      "CallerLine",
+      "TickerTape",
+      "TickerReading",
+      "SignalAnalyzer",
+      "SignalBar",
+      "CallInPoll",
+      "PirateDispatch",
+      "DialJumpStrip",
+      "DialJump"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "BroadcastDeck": {
+        "type": "object",
+        "properties": {
+          "callSign": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "showTitle": {
+            "type": "string"
+          },
+          "djTagline": {
+            "type": "string"
+          },
+          "signalQuality": {
+            "type": "number"
+          },
+          "moodLabel": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/StationAudioCue"
+                },
+                {
+                  "$ref": "#/$defs/OnAirBulletin"
+                },
+                {
+                  "$ref": "#/$defs/CallerLine"
+                },
+                {
+                  "$ref": "#/$defs/TickerTape"
+                },
+                {
+                  "$ref": "#/$defs/SignalAnalyzer"
+                },
+                {
+                  "$ref": "#/$defs/CallInPoll"
+                },
+                {
+                  "$ref": "#/$defs/PirateDispatch"
+                },
+                {
+                  "$ref": "#/$defs/DialJumpStrip"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "callSign",
+          "frequency",
+          "showTitle",
+          "djTagline",
+          "signalQuality",
+          "moodLabel",
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Root container for every DeadAir FM headunit screen. Holds the RDS station banner and the broadcast modules below it."
+      },
+      "StationAudioCue": {
+        "type": "object",
+        "properties": {
+          "vibe": {
+            "type": "string",
+            "enum": [
+              "wire-teletype",
+              "midnight-synth",
+              "ticker-pulse",
+              "rain-highway",
+              "numbers-chime"
+            ]
+          },
+          "bpm": {
+            "type": "number"
+          },
+          "rootNote": {
+            "type": "string"
+          },
+          "morseCallSign": {
+            "type": "string"
+          },
+          "cueLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "vibe",
+          "bpm",
+          "rootNote",
+          "morseCallSign",
+          "cueLabel"
+        ],
+        "additionalProperties": false,
+        "description": "Programs the car stereo's live Web Audio soundtrack synthesizer and CW Morse code beacon directly from OpenUI Lang. Always emit one StationAudioCue as the first child of BroadcastDeck."
+      },
+      "OnAirBulletin": {
+        "type": "object",
+        "properties": {
+          "kicker": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string"
+          },
+          "urgency": {
+            "type": "string",
+            "enum": [
+              "calm",
+              "breaking",
+              "alert",
+              "cryptic"
+            ]
+          },
+          "speakScript": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kicker",
+          "headline",
+          "body",
+          "sourceName",
+          "urgency",
+          "speakScript"
+        ],
+        "additionalProperties": false,
+        "description": "Primary on-air radio dispatch or headline story rendered on the VFD dash display. Includes free voice, Monid Studio DJ voice, and source wire link."
+      },
+      "CallerLine": {
+        "type": "object",
+        "properties": {
+          "lineId": {
+            "type": "string"
+          },
+          "callerHandle": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "metricLabel": {
+            "type": "string"
+          },
+          "heat": {
+            "type": "string",
+            "enum": [
+              "low",
+              "warm",
+              "hot"
+            ]
+          },
+          "speakScript": {
+            "type": "string"
+          },
+          "followupTopic": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lineId",
+          "callerHandle",
+          "meta",
+          "quote",
+          "metricLabel",
+          "heat",
+          "speakScript"
+        ],
+        "additionalProperties": false,
+        "description": "A live 2:00 AM caller / social intercept line from Reddit, X, or TikTok with ON AIR voice playback and follow-up carrier trace."
+      },
+      "TickerTape": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "readings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/TickerReading"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "readings"
+        ],
+        "additionalProperties": false,
+        "description": "Phosphor multi-asset live market tape grid holding 3-6 TickerReading items."
+      },
+      "TickerReading": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          },
+          "changeLabel": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "flat"
+            ]
+          },
+          "sparkPoints": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "symbol",
+          "price",
+          "changeLabel",
+          "direction",
+          "sparkPoints"
+        ],
+        "additionalProperties": false,
+        "description": "Single live asset/signal reading with price, 48h change, and glowing oscilloscope sparkline."
+      },
+      "SignalAnalyzer": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "bars": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SignalBar"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "bars"
+        ],
+        "additionalProperties": false,
+        "description": "1990s Pioneer-style segmented VFD bar-graph meter bay comparing 2-5 live signal intensities."
+      },
+      "SignalBar": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "readout": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "nominal",
+              "hot",
+              "peak"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "readout",
+          "level"
+        ],
+        "additionalProperties": false,
+        "description": "One segmented VFD LED meter row inside a SignalAnalyzer."
+      },
+      "CallInPoll": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "optionA": {
+            "type": "string"
+          },
+          "optionB": {
+            "type": "string"
+          },
+          "seedA": {
+            "type": "number"
+          },
+          "seedB": {
+            "type": "number"
+          },
+          "optionC": {
+            "type": "string"
+          },
+          "seedC": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "question",
+          "optionA",
+          "optionB",
+          "seedA",
+          "seedB"
+        ],
+        "additionalProperties": false,
+        "description": "Interactive listener call-in poll right inside the car stereo display."
+      },
+      "PirateDispatch": {
+        "type": "object",
+        "properties": {
+          "codeGroup": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "intel": {
+            "type": "string"
+          },
+          "retuneLabel": {
+            "type": "string"
+          },
+          "retuneTopic": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codeGroup",
+          "headline",
+          "intel",
+          "retuneLabel",
+          "retuneTopic"
+        ],
+        "additionalProperties": false,
+        "description": "Deep-dive or shortwave numbers-station intercept card that retunes the dial onto a deeper investigation."
+      },
+      "DialJumpStrip": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "jumps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/DialJump"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "jumps"
+        ],
+        "additionalProperties": false,
+        "description": "Bottom row of 3-4 one-tap FM frequency hops related to the current broadcast."
+      },
+      "DialJump": {
+        "type": "object",
+        "properties": {
+          "frequency": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "frequency",
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "Clickable frequency-hop chip inside DialJumpStrip."
+      }
+    },
+    "actions": {
+      "SpeakSegment": {
+        "description": "Read a radio bulletin or caller quote aloud using free browser Web Speech.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "dj",
+                "caller",
+                "wire",
+                "numbers"
+              ]
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "SpeakStudioVoice": {
+        "description": "Generate and broadcast a lifelike studio DJ voice clip via Monid Fish Audio s3-pro routed through the car stereo FM filter.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "ApplyAudioCue": {
+        "description": "Program the car stereo Web Audio synthesizer bed directly from OpenUI Lang.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "vibe": {
+              "type": "string",
+              "enum": [
+                "wire-teletype",
+                "midnight-synth",
+                "ticker-pulse",
+                "rain-highway",
+                "numbers-chime"
+              ]
+            },
+            "bpm": {
+              "type": "number"
+            },
+            "rootNote": {
+              "type": "string"
+            },
+            "morseCallSign": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "vibe",
+            "bpm",
+            "rootNote"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "PlayMorse": {
+        "description": "Transmit the station callsign in real 740Hz CW International Morse code.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "TuneTopic": {
+        "description": "Spin the FM dial through static onto a live Pirate Frequency investigating a topic via Monid.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "topic": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "topic"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "HopFrequency": {
+        "description": "Sweep the physical FM tuning needle to another preset frequency.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "frequency": {
+              "type": "number"
+            },
+            "topic": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "frequency"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "OpenDispatch": {
+        "description": "Open the verified live source URL in a new browser tab.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "id": "deadair-fm"
+}
