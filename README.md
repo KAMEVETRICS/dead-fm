@@ -1,5 +1,7 @@
 # DeadAir FM (`DEADAIR-9400R`)
 
+**Live Demo:** [https://dead-fm.vercel.app/](https://dead-fm.vercel.app/)
+
 **A minimalist Light & Dark FM radio tuner where OpenUI Lang renders live broadcast interfaces AND programs a real Web Audio synthesizer & CW Morse beacon, powered by 4 live Monid providers.**
 
 Built from scratch for the **Burn The Chat · OpenUI Buildathon** (**Track 3: Wildcard / Playing with Fire** + **Best Use of Monid** bonus award).
@@ -73,7 +75,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000), tap the center circular **Play** button (or press `M`), flip **Light / Dark mode**, and drag the red needle across the FM dial.
+Open [http://localhost:3000](http://localhost:3000) (or try it live at [https://dead-fm.vercel.app/](https://dead-fm.vercel.app/)), tap the center circular **Play** button (or press `M`), flip **Light / Dark mode**, and drag the red needle across the FM dial.
 
 ## Architecture
 
